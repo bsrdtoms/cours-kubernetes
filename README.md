@@ -57,3 +57,11 @@ kubectl get pods -l app=python-api
 kubectl port-forward deployment/python-api 8080:8000 &
 curl localhost:8080/hello
 ```
+
+## TP 3 · Exposition
+
+Compte rendu : [`tp3/TP3_compte_rendu_BOSSARD.odt`](tp3/TP3_compte_rendu_BOSSARD.odt)
+
+[`tp3/1-service.yaml`](tp3/1-service.yaml) et [`tp3/2-ingress.yaml`](tp3/2-ingress.yaml) — Service ClusterIP puis Ingress pour l'API Python du TP 2, joignable sur https://python-api-thomasfr.lab.sspcloud.fr/hello.
+
+[`tp3/3-tiers.yaml`](tp3/3-tiers.yaml) — application 3 tiers (frontend, backend, PostgreSQL) ; seul le frontend est exposé, sur https://reviews-thomasfr.lab.sspcloud.fr.
