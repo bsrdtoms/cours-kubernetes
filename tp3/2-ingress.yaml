@@ -1,0 +1,29 @@
+# Exercice 2 : exposer l'API sur Internet.
+# L'Ingress declare une regle de routage ; c'est l'ingress controller
+# du cluster qui la lit et redirige le trafic entrant vers le Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: python-api
+spec:
+  # Indispensable sur le SSP Cloud : sans classe, aucun ingress controller
+  # ne prend l'Ingress en charge (CLASS <none>, ADDRESS vide).
+  ingressClassName: onyxia
+  # HTTPS : le controleur sert un certificat joker *.lab.sspcloud.fr.
+  tls:
+    - hosts:
+        - python-api-thomasfr.lab.sspcloud.fr
+  rules:
+    # L'enonce impose un nom de domaine en .lab.sspcloud.fr
+    - host: python-api-thomasfr.lab.sspcloud.fr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                # On pointe vers le Service de l'exercice 1,
+                # pas directement vers les pods.
+                name: python-api
+                port:
+                  number: 80

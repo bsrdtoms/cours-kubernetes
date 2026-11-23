@@ -1,0 +1,21 @@
+# Exercice 1 : exposer l'API sur le reseau INTERNE du cluster.
+# Le Service donne une IP stable et un nom DNS (python-api) aux 3 pods,
+# qui eux changent d'IP a chaque recreation.
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-api
+spec:
+  # Le Service envoie le trafic vers tous les pods portant ce label.
+  # C'est le meme label que celui du template du Deployment du TP 2.
+  selector:
+    app: python-api
+  ports:
+    - protocol: TCP
+      # Port sur lequel le Service est joignable dans le cluster
+      port: 80
+      # Port sur lequel le conteneur (uvicorn) ecoute reellement
+      targetPort: 8000
+  # ClusterIP = joignable uniquement depuis l'interieur du cluster.
+  # C'est exactement ce que demande l'exercice 1.
+  type: ClusterIP
