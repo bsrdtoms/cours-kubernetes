@@ -1,0 +1,8 @@
+Release {{ .Release.Name }} installee dans le namespace {{ .Release.Namespace }}.
+
+Composant : {{ .Values.component }} ({{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }})
+Service   : {{ include "backend-app.fullname" . }}-{{ .Values.component }}:{{ .Values.service.port }}
+
+Suivre le deploiement :
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl logs deployment/{{ include "backend-app.fullname" . }}-{{ .Values.component }}
