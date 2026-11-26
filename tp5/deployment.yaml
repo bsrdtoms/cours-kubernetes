@@ -1,0 +1,53 @@
+# TP 5 : API Python avec probes (exercice 1) et RollingUpdate (exercice 2).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-api
+  labels:
+    app: python-api
+spec:
+  replicas: 3
+  # Exercice 2 : mise a jour progressive. Au plus 1 pod en plus pendant la
+  # mise a jour, et jamais moins de 3 pods prets : aucune perte de capacite.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: python-api
+  template:
+    metadata:
+      labels:
+        app: python-api
+    spec:
+      containers:
+        - name: python-api
+          # v2 : ajout de /health (exercice 1), v3 : ajout de /ensai (exercice 2)
+          image: thomasbossard/python-api:v3
+          ports:
+            - containerPort: 8000
+          # Le pod ne recoit du trafic qu'une fois que /health repond
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          # Le conteneur est redemarre si /health ne repond plus
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          # Repris du TP 4 : filesystem en lecture seule et emptyDir sur /tmp
+          securityContext:
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
