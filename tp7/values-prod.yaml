@@ -1,0 +1,3 @@
+# Valeurs de "production" : surchargent celles de backend-app/values.yaml
+# Utilisation : helm upgrade ma-release ./backend-app -f values-prod.yaml
+replicaCount: 3
