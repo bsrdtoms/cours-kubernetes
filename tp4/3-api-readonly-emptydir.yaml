@@ -1,0 +1,33 @@
+# Exercice 2, etape 2 : lecture seule + emptyDir sur /tmp.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-api
+  labels:
+    app: python-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: python-api
+  template:
+    metadata:
+      labels:
+        app: python-api
+    spec:
+      containers:
+        - name: python-api
+          image: thomasbossard/python-api:1.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            # Seul /tmp redevient inscriptible, tout le reste reste en
+            # lecture seule.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # Repertoire vide cree avec le pod et detruit avec lui.
+        - name: tmp
+          emptyDir: {}
