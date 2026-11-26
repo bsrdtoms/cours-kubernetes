@@ -1,0 +1,64 @@
+# Valeurs par defaut du chart backend-app.
+
+# Nom du composant : il suffixe le nom des ressources et entre dans le
+# selector, pour pouvoir reutiliser le chart (backend, frontend...).
+component: backend
+
+replicaCount: 2
+
+image:
+  repository: hugosmn5/backend-3-tier
+  pullPolicy: IfNotPresent
+  # Vide = on prend l'appVersion du Chart.yaml (1.1)
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Port sur lequel l'application ecoute dans le conteneur
+containerPort: 5000
+
+service:
+  type: ClusterIP
+  # Le frontend appelle le backend sur le port 5000
+  port: 5000
+
+# Variables d'environnement passees telles quelles au conteneur.
+# Les identifiants de la base ne sont PAS ici : ils sont lus dans le secret
+# cree par CNPG (voir templates/deployment.yaml).
+env:
+  DB: reviews
+
+# Le backend n'a aucune route GET : une probe HTTP renverrait 404.
+# On verifie donc simplement que le port accepte les connexions.
+readinessProbe:
+  tcpSocket:
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 5
+livenessProbe:
+  tcpSocket:
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+resources: {}
+volumes: []
+volumeMounts: []
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Configuration du cluster PostgreSQL (dependance CNPG, alias "postgresql")
+postgresql:
+  cluster:
+    instances: 1
+    storage:
+      size: "1Gi"
+    initdb:
+      database: reviews
+      owner: admin

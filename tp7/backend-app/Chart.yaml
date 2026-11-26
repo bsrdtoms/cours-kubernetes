@@ -1,0 +1,14 @@
+apiVersion: v2
+name: backend-app
+description: Chart Helm pour le backend de l'application 3-tier
+type: application
+version: 0.2.0
+appVersion: "1.1"
+
+dependencies:
+  - name: cluster
+    # L'enonce indique 0.0.9 ; "helm search repo cnpg/cluster" donne 0.9.0
+    version: "0.9.0"
+    repository: "https://cloudnative-pg.github.io/charts"
+    # Permet de configurer la dependance via la cle "postgresql:" des values
+    alias: postgresql
